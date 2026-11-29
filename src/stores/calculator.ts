@@ -14,7 +14,7 @@ import { catalogueById, type CatalogueAppliance } from "@/data/appliances";
 import type { CategoryId } from "@/data/categories";
 import placeholder from "@/assets/photos/placeholder.svg";
 import { categoryPhoto, photos, type PhotoKey } from "@/data/photos";
-import { findState, locationLabel } from "@/data/states";
+import { designPeakSunHours, findState, locationLabel } from "@/data/states";
 import { decodeSnapshot, sanitizeSnapshot } from "@/domain/share";
 import {
   defaultSnapshot,
@@ -120,7 +120,9 @@ export const useCalculatorStore = defineStore("calculator", () => {
     solarMode: solarMode.value,
     rechargeGoal: rechargeGoal.value,
     locationLabel: locationLabel(state.value),
-    peakSunHours: state.value.peakSunHours,
+    peakSunHours: designPeakSunHours(state.value),
+    annualPeakSunHours: state.value.annualAveragePsh,
+    worstMonth: state.value.worstMonth,
     items: resolved.value.map((item) => ({
       name: item.listName,
       summaryName: item.summaryName,
@@ -139,7 +141,7 @@ export const useCalculatorStore = defineStore("calculator", () => {
       solarMode: solarMode.value,
       rechargeGoal: rechargeGoal.value,
       daytimeWh: daytimeWh.value,
-      peakSunHours: state.value.peakSunHours,
+      peakSunHours: designPeakSunHours(state.value),
     }),
   );
 

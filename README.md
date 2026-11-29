@@ -48,12 +48,15 @@ Constants live in `src/engine/assumptions.ts`.
 - Inverter surge rating is 2× continuous watts for a few seconds. Standard sizes: 1, 1.5, 2, 3, 3.5, 5, 7.5, 10 kVA.
 - Minimum is the smallest size whose continuous watts cover the running load and whose surge rating covers the peak. Recommended is the next size. Future-proof is one size above that.
 - Peak surge replaces only the largest motor’s running watts with its `surgeWatts`. Fans do not raise the peak: published fan start figures were not found, so the catalogue sets surge equal to the nameplate and the engine ignores fan surge.
+- Fridge, freezer, automatic washer and well-pump starting watts stay at the **low end** of the published class chart. Those nameplates do not list a locked-rotor watt. The QB60 peripheral pump stays at its 370 W nameplate. See `docs/catalogue-sources.md`.
 - System voltage for the charge controller follows that tier’s inverter: up to 1 kVA → 12 V, up to 3.5 kVA → 24 V, otherwise 48 V. The storage module stays 25.6 V / 100 Ah. A 12 V tier’s installer note says a real 12 V install needs a 12.8 V module.
 - Solar: 450 W panels, 25% losses. Daily yield = array kWp × peak sun hours × 0.75. Full recharge sizes panels to refill that tier’s usable storage in one day; partial recharge uses half. Daytime hours, if turned on, are added on top. Skipped solar means zero panels.
 - Charge-controller amps = array watts ÷ system voltage, rounded up to 20, 30, 40, 60, 80, 100 or 120 A.
 - The design’s worked example is a Vitest case with a 280 W load: 2,048 ÷ (280 / 0.9 + 15) = 6.3 h, 0.9 kWp × 4 × 0.75 = 2.7 kWh/day, and 900 W at 24 V rounds up to 40 A. The live catalogue uses sourced wattages, so the same three appliances (120 W TV, two 60 W fans, four 9 W bulbs) total 276 W and still land on 1.5 kVA, one battery, two panels and a 40 A controller.
 
-Peak sun hours default to 4. Rivers (Port Harcourt) is 4. Other states use the regional table in `src/data/states.ts`. Those are planning defaults, not a roof survey.
+Peak sun hours for a chosen state come from `src/data/sun-hours.json`. Each capital was geocoded with OpenStreetMap Nominatim, then queried on the NASA POWER climatology API (`ALLSKY_SFC_SW_DWN`, January 2001–December 2025, retrieved 2026-11-29). The planner sizes with the **worst month** so a rainy-season month is not undersized. The annual average is shown beside it and is not used for panel count. The constant of 4 peak sun hours remains only for a calculation that has no location, including the design formula test (0.9 kWp × 4 × 0.75 = 2.7 kWh/day).
+
+Rivers (Port Harcourt, 4.7677° N, 7.0189° E) uses **3.20 kWh/m²/day** (July). The annual average there is **4.12 kWh/m²/day**.
 
 ## Catalogue
 

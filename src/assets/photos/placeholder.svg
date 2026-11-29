@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Representative appliance">
+  <rect width="160" height="160" rx="12" fill="#F7F8F3"/>
+  <rect x="46" y="34" width="68" height="92" rx="8" fill="none" stroke="#144B3B" stroke-width="3"/>
+  <path d="M62 58h36M62 74h36M62 90h22" stroke="#6C9B80" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="80" cy="108" r="5" fill="#144B3B"/>
+</svg>

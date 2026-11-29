@@ -31,6 +31,20 @@ Where a page gives a range, the JSON uses a number that appears in that range an
 
 `motor` is true for compressors and motors (fridge, freezer, air conditioner, washer, blender, pump). The engine then replaces that appliance’s running watts with `surgeWatts` for the single largest motor. `fan` is true for fans whose starting watts were not published; their surge is not allowed to raise the inverter. `heavy` marks loads that should not be described as “room for a small addition” (air conditioners, iron, kettle, microwave, hair dryer, 800 W blender, 1 HP pump).
 
+## Surge decision
+
+For the fridge, freezers, automatic washer and well pumps, the nameplate does not publish a locked-rotor watt. Those rows keep the **low end** of the published class range on the [Easy Solar appliance chart](https://easysolarcalc.com/guides/appliance-wattage-chart):
+
+| Appliance | Running | Starting used |
+| --- | --- | --- |
+| Samsung RL33 fridge | 100 W (manual) | 800 W (chart low end of 800–1,200 W) |
+| Thermocool and Scanfrost freezers | nameplate | 500 W (chart low end of 500–1,000 W) |
+| Scanfrost automatic washer | 340 W nameplate | 1,000 W (chart low end of 1,000–2,300 W) |
+| ½ hp well pump | 750 W | 1,500 W (chart low end) |
+| 1 hp well pump | 1,000 W | 2,000 W (chart low end) |
+
+The QB60 0.5 hp peripheral pump stays at its 370 W nameplate for both running and surge, because that listing has no starting figure and it is not the well-pump row. This low-end choice is deliberate: it does not invent a higher start, and it does not pretend a class chart is a lab measurement of that model.
+
 ## Entries
 
 | id | running / surge (W) | Status | Source |

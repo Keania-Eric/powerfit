@@ -3,8 +3,8 @@ import { computed } from "vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import InfoNote from "@/components/ui/InfoNote.vue";
 import PageContainer from "@/components/layout/PageContainer.vue";
-import { NIGERIAN_STATES } from "@/data/states";
-import { formatPsh, panelHeadline } from "@/engine/format";
+import { locationLabel, NIGERIAN_STATES } from "@/data/states";
+import { panelHeadline } from "@/engine/format";
 import { useCalculatorStore } from "@/stores/calculator";
 import type { RechargeGoal, SolarMode } from "@/engine/types";
 
@@ -53,12 +53,12 @@ const goals: { id: RechargeGoal; title: string; body: string }[] = [
         <span class="text-sm font-semibold">State</span>
         <select class="mt-2 h-[52px] w-full rounded-search border border-border-input bg-surface px-4" :value="store.stateCode" @change="onState">
           <option v-for="state in NIGERIAN_STATES" :key="state.code" :value="state.code">
-            {{ state.city ? `${state.name} (${state.city})` : state.name }}
+            {{ locationLabel(state) }}
           </option>
         </select>
       </label>
       <InfoNote>
-        About {{ formatPsh(store.state.peakSunHours) }} peak sun hours in {{ store.story.locationLabel }} — a regional planning default, not a site survey.
+        Sized with {{ store.state.worstMonthPsh.toFixed(2) }} peak sun hours in {{ store.story.locationLabel }} — {{ store.state.worstMonth }}, the cloudiest month — so the array is not short in the rainy season. The annual average is {{ store.state.annualAveragePsh.toFixed(2) }}. NASA POWER, 2001–2025. Not a survey of your roof.
       </InfoNote>
       <div class="grid gap-3 md:grid-cols-2">
         <button

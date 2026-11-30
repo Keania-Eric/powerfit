@@ -39,6 +39,8 @@ export interface CalculatorSnapshot {
   rechargeGoal: RechargeGoal;
   daytimeEnabled: boolean;
   daytimeHours: number;
+  petrolNairaPerLitre: number;
+  generatorLitresPerKwh: number;
 }
 
 export function defaultSnapshot(): CalculatorSnapshot {
@@ -53,5 +55,7 @@ export function defaultSnapshot(): CalculatorSnapshot {
     rechargeGoal: "full",
     daytimeEnabled: false,
     daytimeHours: 0,
+    petrolNairaPerLitre: 1240,
+    generatorLitresPerKwh: 0.4,
   };
 }

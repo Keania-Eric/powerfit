@@ -9,6 +9,7 @@ defineProps<{
   image: string;
   selected: boolean;
   qty: number;
+  note?: string;
 }>();
 
 defineEmits<{ add: []; change: [qty: number]; details: [] }>();
@@ -24,6 +25,7 @@ defineEmits<{ add: []; change: [qty: number]; details: [] }>();
       <div class="flex min-w-0 flex-1 flex-col">
         <h3 class="whitespace-pre-line text-base font-semibold leading-snug text-heading md:text-lead">{{ name }}</h3>
         <p class="mt-2 text-sm text-muted md:mt-3 md:text-meta">{{ categoryLine }}</p>
+        <p v-if="note" class="mt-1 text-meta text-primary">{{ note }}</p>
         <p class="mt-1 text-sm text-muted md:text-meta">
           <span>{{ spec }}</span>
           <span> · </span>

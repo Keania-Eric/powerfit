@@ -18,7 +18,18 @@ export function runtimeHours(
   return (modules * moduleUsableWh(assumptions)) / draw;
 }
 
-/** Smallest module count whose runtime meets the backup goal. At least one when there is a load. */
+export function runtimeFromUsableWh(
+  usableWh: number,
+  loadW: number,
+  assumptions: Assumptions = DEFAULT_ASSUMPTIONS,
+): number {
+  if (usableWh <= 0) return 0;
+  const draw = batteryDrawW(loadW, assumptions);
+  if (draw <= 0) return Number.POSITIVE_INFINITY;
+  return usableWh / draw;
+}
+
+/** Smallest count of the legacy 2.56 kWh module. Kept for the formula tests. */
 export function modulesForRuntime(
   loadW: number,
   hours: number,

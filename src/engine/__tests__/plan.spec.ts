@@ -67,11 +67,13 @@ describe("Figma sample plan", () => {
       kva: 1,
       continuousW: 800,
       modules: 1,
+      batteryUnitWh: 2560,
+      batteryVoltage: 24,
       storageWh: 2560,
       usableWh: 2048,
       panels: 2,
       arrayW: 900,
-      systemVoltage: 12,
+      systemVoltage: 24,
     });
     expect(plan.recommended).toMatchObject({
       kva: 1.5,
@@ -87,14 +89,18 @@ describe("Figma sample plan", () => {
       controllerA: 40,
       controllerExceeds: false,
     });
+    // 12 hours of this load needs more than 2.048 kWh usable, so the plan
+    // is one 5.12 kWh / 48 V battery, not two 2.56 kWh batteries at 24 V.
     expect(plan.futureProof).toMatchObject({
       kva: 2,
       continuousW: 1600,
-      modules: 2,
+      modules: 1,
+      batteryUnitWh: 5120,
+      batteryVoltage: 48,
       storageWh: 5120,
       panels: 4,
       arrayW: 1800,
-      systemVoltage: 24,
+      systemVoltage: 48,
     });
     expect(plan.recommended!.runtimeHours).toBeCloseTo(2048 / (280 / 0.9 + 15), 6);
     expect(plan.futureProof!.runtimeHours).toBeCloseTo(2 * plan.recommended!.runtimeHours, 6);

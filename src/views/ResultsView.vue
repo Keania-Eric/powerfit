@@ -21,11 +21,14 @@ import {
   formatKwh,
   formatKwp,
   formatWatts,
-  lithiumPhrase,
+  batteryCountLabel,
   panelHeadline,
   pluralize,
   sourceWord,
 } from "@/engine/format";
+import { energyShares } from "@/engine/energyShare";
+import EnergyFlow from "@/components/results/EnergyFlow.vue";
+import FuelComparison from "@/components/results/FuelComparison.vue";
 import { useShare } from "@/composables/useShare";
 import { useCalculatorStore } from "@/stores/calculator";
 
@@ -33,6 +36,13 @@ const store = useCalculatorStore();
 const { notice, copySummary, share, download } = useShare();
 const tier = computed(() => store.plan.recommended);
 const backedUp = computed(() => store.story.items.filter((item) => item.includeInBackup && item.qty > 0));
+const shares = computed(() =>
+  energyShares(
+    store.resolved
+      .filter((item) => item.includeInBackup && item.qty > 0)
+      .map((item) => ({ name: item.listName, watts: item.watts, qty: item.qty, hoursPerDay: item.hoursPerDay })),
+  ),
+);
 
 function rowName(name: string, qty: number) {
   if (qty === 1) return name;
@@ -81,7 +91,7 @@ function rowName(name: string, qty: number) {
             <div>
               <img :src="equipmentPhotos.battery" alt="" class="h-[120px] w-full object-contain" />
               <p class="mt-2 text-[10px] font-semibold uppercase text-muted">Battery</p>
-              <p class="text-[28px] font-semibold leading-snug">{{ lithiumPhrase(tier.modules) }}</p>
+              <p class="num text-[28px] font-semibold leading-snug">{{ batteryCountLabel(tier.modules, tier.batteryUnitWh) }}</p>
               <p class="text-sm text-muted">{{ formatKwh(tier.storageWh) }} of storage<br />LiFePO₄ chemistry</p>
             </div>
             <div>
@@ -103,7 +113,7 @@ function rowName(name: string, qty: number) {
             <li class="flex items-center gap-3 py-3">
               <img :src="equipmentPhotos.battery" alt="" class="size-[76px] object-contain" />
               <div>
-                <p class="text-[22px] font-semibold">{{ lithiumPhrase(tier.modules) }}</p>
+                <p class="num text-[22px] font-semibold">{{ batteryCountLabel(tier.modules, tier.batteryUnitWh) }}</p>
                 <p class="text-sm text-muted">{{ formatKwh(tier.storageWh) }} total storage</p>
               </div>
             </li>
@@ -172,7 +182,7 @@ function rowName(name: string, qty: number) {
                   <p class="font-semibold">{{ rowName(item.name, item.qty) }}</p>
                   <p class="text-meta text-muted">{{ item.qty }} × {{ sourceWord(item.source) }} {{ formatWatts(item.watts) }}</p>
                 </div>
-                <p class="font-semibold">{{ formatWatts(item.watts * item.qty) }}</p>
+                <p class="num font-semibold">{{ formatWatts(item.watts * item.qty) }}</p>
               </li>
             </ul>
             <div class="mt-2 flex items-center justify-between border-t border-border pt-3">
@@ -186,14 +196,30 @@ function rowName(name: string, qty: number) {
             <RouterLink to="/plan/appliances" class="mt-6 inline-block text-sm font-semibold text-primary">Edit appliances or usage →</RouterLink>
           </div>
         </div>
+        <div class="mt-4 space-y-3">
+          <div v-for="row in shares.rows" :key="row.name">
+            <div class="flex justify-between gap-3 text-sm">
+              <p class="font-semibold">{{ row.name }}</p>
+              <p class="num text-muted">{{ formatKwh(row.kwhPerDay * 1000) }}/day · {{ Math.round(row.share * 100) }}%</p>
+            </div>
+            <div class="mt-1 h-2 rounded-progress bg-tint">
+              <div class="h-2 rounded-progress bg-primary" :style="{ width: `${Math.round(row.share * 100)}%` }" />
+            </div>
+          </div>
+          <p class="text-sm text-muted">Together, about {{ formatKwh(shares.totalKwh * 1000) }} a day.</p>
+        </div>
       </section>
 
-      <section class="mt-8 hidden md:block">
+      <EnergyFlow class="mt-8" />
+
+      <section class="mt-8">
         <h2 class="text-title font-semibold">Room to choose</h2>
         <p class="mt-1 text-sm text-muted">Same essentials. Different room to grow.</p>
         <TierCards class="mt-4" />
-        <p class="mt-3 text-[11px] text-muted">All tiers are illustrative targets, not specific products. Runtime assumes the same {{ formatWatts(store.plan.loadW) }} load.</p>
+        <p class="mt-3 text-[11px] text-muted">All tiers are illustrative targets, not specific products. Runtime assumes the same {{ formatWatts(store.plan.loadW) }} load. Each column is one battery unless the need is larger than the biggest unit sold as a single pack.</p>
       </section>
+
+      <FuelComparison class="mt-8" />
 
       <div class="mt-6 grid gap-3 md:hidden">
         <RouterLink to="/results/compare" class="block rounded-search border border-border bg-surface p-4">
@@ -239,7 +265,7 @@ function rowName(name: string, qty: number) {
 
   <div v-if="tier" class="no-print fixed inset-x-0 bottom-0 z-30 border border-border bg-surface md:hidden">
     <div class="flex items-center justify-between px-5 pt-3">
-      <p class="text-base font-semibold">{{ store.unitCount }} appliances · {{ formatWatts(store.plan.loadW) }}</p>
+      <p class="num text-base font-semibold">{{ store.unitCount }} appliances · {{ formatWatts(store.plan.loadW) }} · {{ formatKwh(shares.totalKwh * 1000) }}/day</p>
       <RouterLink to="/plan/appliances/list" class="text-base font-semibold text-primary">Edit list</RouterLink>
     </div>
     <div class="px-5 py-3">

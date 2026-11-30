@@ -78,6 +78,10 @@ export function sourceWord(source: SpecSource): string {
   return "estimated";
 }
 
+export function batteryCountLabel(units: number, unitWh: number): string {
+  return `${units} × ${trimNumber(unitWh / 1000, 2)} kWh`;
+}
+
 export function lithiumPhrase(modules: number): string {
   return modules === 1 ? "1 lithium battery" : `${modules} lithium batteries`;
 }

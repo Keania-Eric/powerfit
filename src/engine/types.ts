@@ -72,7 +72,11 @@ export interface Tier {
   summary: string;
   kva: number;
   continuousW: number;
+  /** How many identical batteries. 1 unless the need exceeds the largest single unit. */
   modules: number;
+  batteryUnitWh: number;
+  batteryVoltage: 24 | 48;
+  batteryName: string;
   storageWh: number;
   usableWh: number;
   runtimeHours: number;

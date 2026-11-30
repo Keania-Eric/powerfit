@@ -84,6 +84,8 @@ export const useCalculatorStore = defineStore("calculator", () => {
   const rechargeGoal = ref<RechargeGoal>(initial.rechargeGoal);
   const daytimeEnabled = ref(initial.daytimeEnabled);
   const daytimeHours = ref(initial.daytimeHours);
+  const petrolNairaPerLitre = ref(initial.petrolNairaPerLitre);
+  const generatorLitresPerKwh = ref(initial.generatorLitresPerKwh);
   const editor = ref<EditorState>(null);
   const confirmReset = ref(false);
 
@@ -157,6 +159,8 @@ export const useCalculatorStore = defineStore("calculator", () => {
       rechargeGoal: rechargeGoal.value,
       daytimeEnabled: daytimeEnabled.value,
       daytimeHours: daytimeHours.value,
+      petrolNairaPerLitre: petrolNairaPerLitre.value,
+      generatorLitresPerKwh: generatorLitresPerKwh.value,
     };
   }
 
@@ -174,6 +178,8 @@ export const useCalculatorStore = defineStore("calculator", () => {
     rechargeGoal.value = next.rechargeGoal;
     daytimeEnabled.value = next.daytimeEnabled;
     daytimeHours.value = next.daytimeHours;
+    petrolNairaPerLitre.value = next.petrolNairaPerLitre;
+    generatorLitresPerKwh.value = next.generatorLitresPerKwh;
   }
 
   function add(id: string, qty = 0): void {
@@ -267,6 +273,28 @@ export const useCalculatorStore = defineStore("calculator", () => {
     daytimeHours.value = clamp(Math.round(hours), 0, MAX_DAYTIME_HOURS);
   }
 
+  function applyPreset(kind: "home" | "shop"): void {
+    const rows: [string, number][] =
+      kind === "home"
+        ? [
+            ["hisense-50-tv", 1],
+            ["standing-fan", 2],
+            ["led-bulb", 4],
+            ["samsung-rl33-fridge", 1],
+            ["router", 1],
+          ]
+        : [
+            ["led-tube", 2],
+            ["standing-fan", 2],
+            ["decoder", 1],
+            ["laptop", 1],
+            ["thermocool-freezer", 1],
+          ];
+    selections.value = {};
+    customs.value = [];
+    for (const [id, qty] of rows) add(id, qty);
+  }
+
   function loadSample(): void {
     apply(defaultSnapshot());
     add("hisense-50-tv");
@@ -283,7 +311,7 @@ export const useCalculatorStore = defineStore("calculator", () => {
   }
 
   watch(
-    [selections, customs, runChoice, backupHours, solarMode, stateCode, rechargeGoal, daytimeEnabled, daytimeHours],
+    [selections, customs, runChoice, backupHours, solarMode, stateCode, rechargeGoal, daytimeEnabled, daytimeHours, petrolNairaPerLitre, generatorLitresPerKwh],
     persist,
     { deep: true, flush: "sync" },
   );
@@ -303,6 +331,9 @@ export const useCalculatorStore = defineStore("calculator", () => {
     daytimeEnabled,
     daytimeHours,
     daytimeWh,
+    petrolNairaPerLitre,
+    generatorLitresPerKwh,
+    applyPreset,
     editor,
     confirmReset,
     resolved,

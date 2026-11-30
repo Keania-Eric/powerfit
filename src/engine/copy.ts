@@ -9,7 +9,7 @@ import {
   formatPsh,
   formatWatts,
   joinList,
-  lithiumPhrase,
+  batteryCountLabel,
   panelHeadline,
   pluralize,
   sourceWord,
@@ -88,11 +88,8 @@ export function whyPower(plan: Plan): string {
 export function whyStorage(plan: Plan, story: PlanStory): string {
   const tier = plan.recommended;
   if (!tier) return "";
-  const battery =
-    tier.modules === 1
-      ? `One ${formatKwh(tier.storageWh)} battery is`
-      : `${tier.modules} batteries (${formatKwh(tier.storageWh)} together) are`;
-  return `${battery} estimated to cover your ${backupWindowLabel(story.backupHours)} goal, allowing for a battery reserve and power conversion losses.`;
+  const label = batteryCountLabel(tier.modules, tier.batteryUnitWh);
+  return `${label} (${tier.batteryName}) is estimated to cover your ${backupWindowLabel(story.backupHours)} goal, allowing for a battery reserve and power conversion losses.`;
 }
 
 export function whySolar(plan: Plan, story: PlanStory): string {
@@ -158,7 +155,7 @@ export function batteryDetail(plan: Plan): string {
   if (!tier) return "";
   const assumptions = DEFAULT_ASSUMPTIONS;
   return [
-    `Storage: ${tier.modules} × ${assumptions.moduleVoltage} V, ${assumptions.moduleAh} Ah = ${formatKwh(tier.storageWh)}.`,
+    `Storage: ${batteryCountLabel(tier.modules, tier.batteryUnitWh)} at ${tier.batteryVoltage} V (${tier.batteryName}).`,
     `We use ${Math.round(assumptions.depthOfDischarge * 100)}% of that storage (${formatKwh(tier.usableWh)}) to keep a reserve. At ${formatWatts(plan.loadW)}, ${Math.round(assumptions.inverterEfficiency * 100)}% inverter efficiency and ${assumptions.standbyW} W standby use, estimated runtime is ${formatHoursDetail(tier.runtimeHours)}.`,
   ].join("\n\n");
 }
@@ -220,8 +217,7 @@ export function tierInverterLine(tier: Tier): string {
 }
 
 export function tierBatteryLine(tier: Tier): string {
-  const noun = tier.modules === 1 ? "battery" : "batteries";
-  return `${tier.modules} ${noun} · ${formatKwh(tier.storageWh)}`;
+  return batteryCountLabel(tier.modules, tier.batteryUnitWh);
 }
 
 export function tierPanelLine(tier: Tier, panelW = DEFAULT_ASSUMPTIONS.panelW): string {
@@ -247,7 +243,7 @@ export function buildSummary(plan: Plan, story: PlanStory): string {
   }
   lines.push("Recommended setup");
   lines.push(`${formatKva(tier.kva)} inverter (at least ${formatWatts(tier.continuousW)} continuous)`);
-  lines.push(`${lithiumPhrase(tier.modules)} · ${formatKwh(tier.storageWh)} storage`);
+  lines.push(`${batteryCountLabel(tier.modules, tier.batteryUnitWh)} · ${tier.batteryName}`);
   if (plan.solarIncluded) {
     lines.push(
       `${panelHeadline(tier.panels)} · ${DEFAULT_ASSUMPTIONS.panelW} W each · ${formatWatts(tier.arrayW)} total`,

@@ -31,17 +31,23 @@ import type { Assumptions } from "./types";
  *   At the top of the list the tiers share the largest size.
  *
  * Battery
- * - Lithium iron phosphate only. One module is 25.6 V × 100 Ah = 2.56 kWh.
- * - Usable energy is 80% (depth of discharge), so 2.048 kWh per module.
- * - Module count is the smallest number whose runtime meets the backup goal.
- *   Runtime hours = usable Wh ÷ draw W.
+ * - Lithium iron phosphate only. Usable energy is 80% of nameplate capacity.
+ * - Pick the smallest single unit in data/batteries.json that covers the backup.
+ *   Stack identical units only when the need exceeds the largest unit.
+ *   The 6-hour 280 W case still fits one 2.56 kWh Felicity battery (6.3 h).
+ *   A 12-hour goal uses one 5.12 kWh battery, not two 2.56 kWh units.
+ * - Runtime hours = usable Wh ÷ draw W.
  * - The headline "Around N hours" is the whole hours you can count on
  *   (floor). The installer card shows one decimal (6.280… → 6.3 hours).
  * - Future-proof storage targets twice the chosen backup duration.
  * - Battery size follows backup hours × simultaneous load, not daily energy.
  *   Daily energy (Σ watts × quantity × hours per day) is reported separately.
  *
- * System voltage (for the charge controller, from that tier's inverter)
+ * System voltage for the charge controller follows the chosen battery (24 V or 48 V).
+ * The inverter size still suggests 12/24/48 V, and a matching battery is preferred
+ * when two units store the same energy.
+ *
+ * Legacy inverter bands, used only as a preference when choosing a battery:
  * - Up to 1 kVA → 12 V
  * - Up to 3.5 kVA → 24 V
  * - Above that → 48 V

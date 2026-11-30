@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import PageContainer from "@/components/layout/PageContainer.vue";
-import { formatAroundHours, formatKva, formatKwh, panelHeadline } from "@/engine/format";
+import { batteryCountLabel, formatAroundHours, formatKva, panelHeadline } from "@/engine/format";
 import { useShare } from "@/composables/useShare";
 import { useCalculatorStore } from "@/stores/calculator";
 
@@ -17,7 +17,7 @@ const tier = computed(() => store.plan.recommended);
     <div v-if="tier" class="mt-6 rounded-search bg-tint p-4">
       <p class="text-sm font-medium text-primary">Illustrative estimate</p>
       <p class="mt-2 text-[22px] font-semibold">{{ formatKva(tier.kva) }} inverter</p>
-      <p class="mt-2 text-base text-primary">{{ tier.modules }} {{ tier.modules === 1 ? "battery" : "batteries" }} · {{ formatKwh(tier.storageWh) }} storage</p>
+      <p class="mt-2 text-base text-primary">{{ batteryCountLabel(tier.modules, tier.batteryUnitWh) }} · {{ tier.batteryName }}</p>
       <p class="mt-1 text-base text-primary">{{ panelHeadline(tier.panels) }} · {{ formatAroundHours(tier.runtimeHours) }} backup</p>
     </div>
     <div class="no-print mt-6 space-y-3">

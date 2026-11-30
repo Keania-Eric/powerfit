@@ -8,7 +8,7 @@ import PageContainer from "@/components/layout/PageContainer.vue";
 import { CATEGORIES, FEATURED_CATEGORY_IDS, categoryName, type CategoryId } from "@/data/categories";
 import { categoryLine, filterCatalogue, parseCategory } from "@/data/appliances";
 import { icons } from "@/data/photos";
-import { specLine } from "@/engine/format";
+import { formatKwh, formatWatts, specLine } from "@/engine/format";
 import { useCalculatorStore } from "@/stores/calculator";
 
 const route = useRoute();
@@ -22,8 +22,12 @@ const heading = computed(() => {
   return category.value === "all" ? "Everyday essentials" : categoryName(category.value);
 });
 const countLabel = computed(() => `${visible.value.length} ${visible.value.length === 1 ? "appliance" : "appliances"}`);
+const runningW = computed(() => store.resolved.reduce((sum, item) => sum + item.watts * item.qty, 0));
+const dailyWh = computed(() => store.resolved.reduce((sum, item) => sum + item.watts * item.qty * item.hoursPerDay, 0));
 const status = computed(() =>
-  store.unitCount === 0 ? "0 appliances selected" : `${store.unitCount} ${store.unitCount === 1 ? "appliance" : "appliances"} selected`,
+  store.unitCount === 0
+    ? "0 appliances"
+    : `${store.unitCount} ${store.unitCount === 1 ? "appliance" : "appliances"} · ${formatWatts(runningW.value)} · ${formatKwh(dailyWh.value)}/day`,
 );
 
 function qty(id: string) {
@@ -50,6 +54,14 @@ function moreLabel() {
       <span class="md:hidden">Choose your appliances</span>
       <span class="hidden md:inline">What would you like to power?</span>
     </h1>
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button type="button" class="rounded-pill border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary" @click="store.applyPreset('home')">
+        Typical home
+      </button>
+      <button type="button" class="rounded-pill border border-border bg-surface px-4 py-2 text-sm font-semibold text-primary" @click="store.applyPreset('shop')">
+        Small shop
+      </button>
+    </div>
     <p class="mt-2 max-w-3xl text-base text-muted md:text-lead">
       <span class="md:hidden">Add what you want to keep running.</span>
       <span class="hidden md:inline">Choose familiar appliances. We’ll work out the power they need.</span>
@@ -156,6 +168,7 @@ function moreLabel() {
             :image="item.imageUrl"
             :selected="qty(item.id) > 0"
             :qty="qty(item.id)"
+            :note="item.motor ? `Starts near ${formatWatts(item.surgeW)}, above its running watts.` : ''"
             @add="store.add(item.id)"
             @change="store.setQty(item.id, $event)"
             @details="store.editor = { mode: 'edit', id: item.id }"

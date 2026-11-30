@@ -4,7 +4,7 @@ import { useRouter } from "vue-router";
 import ApplianceCard from "@/components/appliances/ApplianceCard.vue";
 import { categoryLine, filterCatalogue } from "@/data/appliances";
 import { icons } from "@/data/photos";
-import { specLine } from "@/engine/format";
+import { formatWatts, specLine } from "@/engine/format";
 import { useCalculatorStore } from "@/stores/calculator";
 
 const router = useRouter();
@@ -47,6 +47,7 @@ function qty(id: string) {
           :image="item.imageUrl"
           :selected="qty(item.id) > 0"
           :qty="qty(item.id)"
+          :note="item.motor ? `Starts near ${formatWatts(item.surgeW)}, above its running watts.` : ''"
           @add="store.add(item.id)"
           @change="store.setQty(item.id, $event)"
           @details="store.editor = { mode: 'edit', id: item.id }"

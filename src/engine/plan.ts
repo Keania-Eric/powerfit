@@ -1,5 +1,6 @@
-import { DEFAULT_ASSUMPTIONS, moduleNominalWh, moduleUsableWh } from "./assumptions";
-import { batteryDrawW, modulesForRuntime, runtimeHours } from "./battery";
+import { DEFAULT_ASSUMPTIONS } from "./assumptions";
+import { selectBattery, type BatteryChoice } from "./batteryBank";
+import { batteryDrawW, runtimeFromUsableWh } from "./battery";
 import { continuousWatts, sizeInverter, systemVoltageForKva } from "./inverter";
 import { backupPool, dailyEnergyWh, peakSurgeW, simultaneousLoadW } from "./load";
 import { dailyYieldWh, mpptCurrentA, panelsRequired } from "./solar";
@@ -49,11 +50,12 @@ export function buildPlan(input: PlanInput, assumptions: Assumptions = DEFAULT_A
     return blank(input, { ...base, empty: false, exceedsCatalogue: true });
   }
 
-  const modules = modulesForRuntime(loadW, input.backupHours, assumptions);
-  const futureModules = modulesForRuntime(loadW, input.backupHours * 2, assumptions);
+  const draw = base.drawW;
+  const goalBank = selectBattery(input.backupHours * draw, systemVoltageForKva(sized.recommended), assumptions);
+  const futureBank = selectBattery(input.backupHours * 2 * draw, systemVoltageForKva(sized.futureProof), assumptions);
 
-  const make = (id: TierId, name: string, summary: string, kva: number, moduleCount: number): Tier => {
-    const usable = moduleCount * moduleUsableWh(assumptions);
+  const make = (id: TierId, name: string, summary: string, kva: number, bank: BatteryChoice | null): Tier => {
+    const usable = bank?.usableWh ?? 0;
     const fraction =
       input.rechargeGoal === "partial" ? assumptions.partialRechargeFraction : 1;
     const requiredWh = solarIncluded ? usable * fraction + Math.max(0, input.daytimeWh) : 0;
@@ -61,7 +63,7 @@ export function buildPlan(input: PlanInput, assumptions: Assumptions = DEFAULT_A
       ? panelsRequired(requiredWh, assumptions, input.peakSunHours)
       : 0;
     const arrayW = panels * assumptions.panelW;
-    const voltage = systemVoltageForKva(kva, assumptions);
+    const voltage = bank?.unit.voltage ?? systemVoltageForKva(kva);
     const controller = solarIncluded ? mpptCurrentA(arrayW, voltage, assumptions) : { amps: 0, exceeds: false };
     return {
       id,
@@ -69,10 +71,13 @@ export function buildPlan(input: PlanInput, assumptions: Assumptions = DEFAULT_A
       summary,
       kva,
       continuousW: continuousWatts(kva, assumptions),
-      modules: moduleCount,
-      storageWh: moduleCount * moduleNominalWh(assumptions),
+      modules: bank?.count ?? 0,
+      batteryUnitWh: bank?.unit.nominalWh ?? 0,
+      batteryVoltage: bank?.unit.voltage ?? 24,
+      batteryName: bank?.unit.name ?? "",
+      storageWh: bank?.nominalWh ?? 0,
       usableWh: usable,
-      runtimeHours: runtimeHours(moduleCount, loadW, assumptions),
+      runtimeHours: runtimeFromUsableWh(usable, loadW, assumptions),
       panels,
       arrayW,
       kwp: arrayW / 1000,
@@ -88,8 +93,8 @@ export function buildPlan(input: PlanInput, assumptions: Assumptions = DEFAULT_A
       ? "More inverter headroom for small additions."
       : "The largest inverter size in this guide.";
   const futureSummary =
-    futureModules > modules
-      ? "More storage for longer outages."
+    (futureBank?.usableWh ?? 0) > (goalBank?.usableWh ?? 0)
+      ? "One larger battery for a longer outage."
       : sized.futureProof > sized.recommended
         ? "More inverter headroom, with the same stored energy."
         : "The largest setup in this guide.";
@@ -103,9 +108,9 @@ export function buildPlan(input: PlanInput, assumptions: Assumptions = DEFAULT_A
       "Minimum suitable",
       "For the essentials you selected.",
       sized.minimum,
-      modules,
+      goalBank,
     ),
-    recommended: make("recommended", "Recommended", recommendedSummary, sized.recommended, modules),
-    futureProof: make("futureProof", "Future-proof", futureSummary, sized.futureProof, futureModules),
+    recommended: make("recommended", "Recommended", recommendedSummary, sized.recommended, goalBank),
+    futureProof: make("futureProof", "Future-proof", futureSummary, sized.futureProof, futureBank),
   };
 }

@@ -142,5 +142,7 @@ export function sanitizeSnapshot(value: unknown): CalculatorSnapshot | null {
     rechargeGoal: asGoal(row.rechargeGoal),
     daytimeEnabled: Boolean(row.daytimeEnabled),
     daytimeHours: clamp(Number(row.daytimeHours) || 0, 0, MAX_DAYTIME_HOURS),
+    petrolNairaPerLitre: clamp(Number(row.petrolNairaPerLitre) || 1240, 1, 5000),
+    generatorLitresPerKwh: clamp(Number(row.generatorLitresPerKwh) || 0.4, 0.05, 2),
   };
 }

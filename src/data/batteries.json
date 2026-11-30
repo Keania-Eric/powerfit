@@ -1,0 +1,69 @@
+{
+  "chemistry": "LiFePO4",
+  "depthOfDischargeUsed": 0.8,
+  "note": "Nominal energy is the seller's stated capacity. Usable energy in the planner is 80% of that, even when a listing quotes a higher depth of discharge.",
+  "units": [
+    {
+      "id": "felicity-fla24100",
+      "name": "Felicity FLA24100",
+      "nominalWh": 2560,
+      "voltage": 24,
+      "sourceUrls": [
+        "https://www.jumia.com.ng/24v-2.5kwh-100ah-lithiumlifepo4battery-with-built-in-wi-fi-felicity-solar-mpg11963813.html",
+        "https://solarvillage.africa/felicity/felicity-fla-2-56kwh-24v-100ah-lithium-ion-battery-fla-24100.html"
+      ],
+      "notes": "Jumia lists 2.5 kWh, 24 V, 100 Ah and a rated voltage of 25.6 V. 25.6 V × 100 Ah is 2.56 kWh, which is also the figure in the Solar Village title for FLA24100."
+    },
+    {
+      "id": "deye-5-12",
+      "name": "Deye 5.12 kWh",
+      "nominalWh": 5120,
+      "voltage": 48,
+      "sourceUrls": [
+        "https://www.jumia.com.ng/deye-5kwh-48v-lithium-battery-420146527.html"
+      ],
+      "notes": "Jumia lists 5.12 kWh nominal, 100 Ah, 51.2 V, LiFePO4. Treated as a 48 V battery."
+    },
+    {
+      "id": "felicity-lpbf48200",
+      "name": "Felicity LPBF48200-A",
+      "nominalWh": 10240,
+      "voltage": 48,
+      "sourceUrls": [
+        "https://www.zookiesolar.com/shop/felicity-lpbf48200-a-10-24kwh-51-2v-lifepo4-lithium-battery-xf5s"
+      ],
+      "notes": "Zookie Solar lists 10.24 kWh, 51.2 V, 200 Ah, LiFePO4."
+    },
+    {
+      "id": "dyness-powerbox-pro",
+      "name": "Dyness Powerbox Pro",
+      "nominalWh": 10240,
+      "voltage": 48,
+      "sourceUrls": [
+        "https://www.solardepotng.com/powerbox-pro-lfp-lithium-battery-10kwh"
+      ],
+      "notes": "Solar Depot Nigeria lists 10.24 kWh nominal, 51.2 V, 200 Ah. Same size as the Felicity 10.24 kWh unit, so the picker keeps the Felicity row and this one is a documented alternate."
+    },
+    {
+      "id": "aurora-10-5",
+      "name": "Aurora 10.5 kWh",
+      "nominalWh": 10500,
+      "voltage": 48,
+      "sourceUrls": [
+        "https://zel.ng/product/aurora-10-5kwh-48v-lithium-ion-battery-lifepo%e2%82%84-powerwall-system/",
+        "https://gennextechnologies.com/10-5kwh-lifepo4-lithium-battery/"
+      ],
+      "notes": "Zeus Electrical lists an Aurora LiFePO4 pack at 10.5 kWh (10,500 Wh), 48 V class, 51.2 V nominal. Gennex lists an SVC BMP pack as 10.5 kWh, 51.2 V, 205 Ah. 7.5 kWh and 16 kWh single packs were not added: no listing stated those exact energies clearly enough to use."
+    },
+    {
+      "id": "felicity-15",
+      "name": "Felicity 15 kWh",
+      "nominalWh": 15000,
+      "voltage": 48,
+      "sourceUrls": [
+        "https://www.srvgrid.ng/product/felicity-15kwh-lithium-ion-battery/"
+      ],
+      "notes": "SRV Grid lists 15,000 Wh at 51.2 V, 300 Ah, LiFePO4, for the LPBF48300."
+    }
+  ]
+}

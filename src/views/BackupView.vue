@@ -3,7 +3,7 @@ import { computed } from "vue";
 import BaseButton from "@/components/ui/BaseButton.vue";
 import InfoNote from "@/components/ui/InfoNote.vue";
 import PageContainer from "@/components/layout/PageContainer.vue";
-import { formatHoursDetail, formatWatts, lithiumPhrase } from "@/engine/format";
+import { batteryCountLabel, formatHoursDetail, formatKwh, formatWatts } from "@/engine/format";
 import { useCalculatorStore } from "@/stores/calculator";
 
 const store = useCalculatorStore();
@@ -43,9 +43,9 @@ const tier = computed(() => store.plan.recommended);
       />
     </label>
     <InfoNote v-if="tier" class="mt-5">
-      At {{ formatWatts(store.plan.loadW) }} together, {{ lithiumPhrase(tier.modules) }}
-      {{ tier.modules === 1 ? "is" : "are" }} estimated to last {{ formatHoursDetail(tier.runtimeHours) }}.
-      Your {{ store.backupHours }}-hour goal uses {{ tier.modules }} {{ tier.modules === 1 ? "battery" : "batteries" }} in the recommended setup.
+      At {{ formatWatts(store.plan.loadW) }} together, {{ batteryCountLabel(tier.modules, tier.batteryUnitWh) }}
+      holds about {{ formatKwh(tier.usableWh) }} you can use. That is estimated to last {{ formatHoursDetail(tier.runtimeHours) }}.
+      A longer goal steps up to the next single battery before any second unit is added.
     </InfoNote>
   </PageContainer>
   <div class="no-print fixed inset-x-0 bottom-0 z-30 border border-border bg-surface">

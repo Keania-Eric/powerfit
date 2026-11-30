@@ -31,7 +31,10 @@ export interface PlanStory {
   solarMode: SolarMode;
   rechargeGoal: RechargeGoal;
   locationLabel: string;
+  /** Hours the array was sized with. For a state, this is the worst month. */
   peakSunHours: number;
+  annualPeakSunHours?: number;
+  worstMonth?: string;
   items: SummaryItem[];
 }
 
@@ -169,8 +172,21 @@ export function solarDetail(plan: Plan, story: PlanStory): string {
   const panelWord = tier.panels === 1 ? "panel makes" : "panels make";
   return [
     `${tier.panels === 1 ? "One" : wordCount(tier.panels)} ${assumptions.panelW} W ${panelWord} a ${formatKwp(tier.kwp)} array.`,
-    `For ${story.locationLabel}, an assumed ${formatPsh(story.peakSunHours)} peak-sun-hours and ${Math.round(assumptions.systemLosses * 100)}% system losses gives about ${formatKwh(tier.dailyYieldWh)}/day. Cloud, shade and weather can change this substantially.`,
+    solarClimateSentence(story, tier.dailyYieldWh),
   ].join("\n\n");
+}
+
+function formatMeasuredPsh(hours: number): string {
+  return hours.toFixed(2);
+}
+
+function solarClimateSentence(story: PlanStory, dailyYieldWh: number): string {
+  const losses = Math.round(DEFAULT_ASSUMPTIONS.systemLosses * 100);
+  const yieldText = `about ${formatKwh(dailyYieldWh)}/day`;
+  if (story.worstMonth && story.annualPeakSunHours != null) {
+    return `For ${story.locationLabel}, sizing uses ${formatMeasuredPsh(story.peakSunHours)} peak sun hours — ${story.worstMonth}, the lowest month in the NASA POWER climatology — and ${losses}% system losses. That is ${yieldText}. The annual average is ${formatMeasuredPsh(story.annualPeakSunHours)}. Cloud, shade and weather can still change this.`;
+  }
+  return `For ${story.locationLabel}, ${formatPsh(story.peakSunHours)} peak sun hours and ${losses}% system losses gives ${yieldText}. Cloud, shade and weather can change this substantially.`;
 }
 
 function wordCount(count: number): string {
@@ -243,7 +259,11 @@ export function buildSummary(plan: Plan, story: PlanStory): string {
   lines.push(
     `Estimated backup: ${formatAroundHours(tier.runtimeHours).toLowerCase()} (about ${formatHoursDetail(tier.runtimeHours)} calculated, battery only).`,
   );
-  lines.push(`Location: ${story.locationLabel}. Peak sun hours used: ${formatPsh(story.peakSunHours)}.`);
+  lines.push(
+    story.worstMonth && story.annualPeakSunHours != null
+      ? `Location: ${story.locationLabel}. Peak sun hours used: ${story.peakSunHours.toFixed(2)} (${story.worstMonth}, worst month). Annual average: ${story.annualPeakSunHours.toFixed(2)}.`
+      : `Location: ${story.locationLabel}. Peak sun hours used: ${formatPsh(story.peakSunHours)}.`,
+  );
   lines.push("");
   lines.push("What you’re powering");
   for (const item of story.items.filter((entry) => entry.qty > 0 && entry.includeInBackup)) {

@@ -50,8 +50,10 @@ import type { Assumptions } from "./types";
  *   the installer card says so when a tier is 12 V.
  *
  * Solar
- * - 450 W panels. Default peak sun hours: 4. Rivers (Port Harcourt) is 4.
- *   Other states use the regional planning table in `data/states.ts`.
+ * - 450 W panels. Callers that pass a state use that state's worst-month
+ *   peak sun hours from `data/sun-hours.json` (NASA POWER). The constant
+ *   below (4) is only the fallback for a calculation with no location,
+ *   including the design's 4-hour formula check.
  * - 25% system losses, so daily yield = array kWp × peak sun hours × 0.75.
  * - Full recharge sizes the array to refill that tier's usable storage in one
  *   day of sun. Partial recharge uses half of that usable storage.
